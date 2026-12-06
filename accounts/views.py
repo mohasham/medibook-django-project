@@ -1,9 +1,5 @@
-from django.shortcuts import render
-
-# Create your views here.
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
 from .forms import PatientRegistrationForm
@@ -27,8 +23,11 @@ def register(request):
     return render(request, "accounts/register.html", {"form": form})
 
 
-@login_required  # anonymous visitors are sent to LOGIN_URL
 def home(request):
-    """Landing page after login. Real dashboards come in 7b and 7c;
-    for now this shows a simple placeholder."""
+    """The site's front page.
+    - Logged-out visitors see the public landing page (landing.html).
+    - Logged-in users see their personal home page (home.html).
+    No @login_required here, on purpose: visitors must be able to see it."""
+    if not request.user.is_authenticated:
+        return render(request, "landing.html")
     return render(request, "home.html")

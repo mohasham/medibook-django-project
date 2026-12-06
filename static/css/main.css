@@ -1,0 +1,156 @@
+/* MediBook design system — loaded after Bootstrap 5.3.3 */
+/* The font is loaded with a <link> in base.html (faster than @import here). */
+
+:root {
+  --mb-teal: #0C8C87;
+  --mb-teal-dark: #08706C;
+  --mb-teal-hover: #087570;
+  --mb-teal-light: #E3F5F3;
+  --mb-teal-soft: #F0FAF9;
+  --mb-navy: #0B2340;
+  --mb-navy-light: #E8EFF7;
+  --mb-bg: #F5F8FC;
+  --mb-surface: #FFFFFF;
+  --mb-border: #DCE5EE;
+  --mb-muted: #526477;
+  --mb-confirmed: #17663D;
+  --mb-confirmed-bg: #E4F5EB;
+  --mb-pending: #805300;
+  --mb-pending-bg: #FFF2D5;
+  --mb-cancelled: #52606D;
+  --mb-cancelled-bg: #EDF0F3;
+  --mb-completed: #205BA2;
+  --mb-completed-bg: #E5F0FF;
+  --mb-danger: #A92839;
+  --mb-radius: 1rem;
+  --mb-shadow: 0 8px 28px rgba(11,35,64,.06);
+  --mb-focus: 0 0 0 .22rem rgba(12,140,135,.23);
+  --mb-transition: 180ms ease;
+  --bs-body-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --bs-body-color: var(--mb-navy);
+  --bs-body-bg: var(--mb-bg);
+  --bs-primary: var(--mb-teal);
+  --bs-primary-rgb: 12,140,135;
+  --bs-link-color: var(--mb-teal-dark);
+  --bs-link-hover-color: var(--mb-navy);
+  /* Bootstrap 5.3 colors links from these -rgb values, so they are required. */
+  --bs-link-color-rgb: 8,112,108;
+  --bs-link-hover-color-rgb: 11,35,64;
+  --bs-border-color: var(--mb-border);
+  --bs-secondary-color: var(--mb-muted);
+}
+html { min-height: 100%; }
+body { min-height: 100vh; display: flex; flex-direction: column; font-family: var(--bs-body-font-family); line-height: 1.65; }
+.site-content { flex: 1 0 auto; min-width: 0; }
+.page-main { padding-top: clamp(1.5rem,4vw,3rem); padding-bottom: clamp(2rem,5vw,4rem); }
+h1,h2,h3,h4,h5,h6 { color: var(--mb-navy); font-weight: 700; letter-spacing: -.025em; }
+.page-title { font-size: clamp(1.75rem,3vw,2.5rem); font-weight: 800; line-height: 1.2; margin-bottom: .5rem; }
+.page-subtitle { color: var(--mb-muted); margin-bottom: 1.5rem; }
+.text-muted { color: var(--mb-muted) !important; }
+a { text-underline-offset: .2em; }
+:where(a,button,input,select,textarea):focus-visible { outline: 2px solid var(--mb-teal-dark); outline-offset: 3px; }
+
+/* Navigation */
+.mb-navbar { background: var(--mb-surface); border-bottom: 1px solid var(--mb-border); box-shadow: 0 3px 18px rgba(11,35,64,.035); padding-block: .85rem; }
+.mb-navbar .navbar-brand { display: inline-flex; align-items: center; flex-shrink: 0; padding-block: .25rem; }
+.brand-logo { display: block; height: 32px; width: auto; max-width: 65vw; object-fit: contain; }
+.mb-navbar .navbar-nav { gap: .35rem; }
+.mb-navbar .nav-link { color: var(--mb-muted); font-weight: 600; font-size: .9rem; padding: .55rem .85rem; border-radius: .65rem; transition: color var(--mb-transition), background var(--mb-transition); }
+.mb-navbar .nav-link:hover, .mb-navbar .nav-link.active { color: var(--mb-teal-dark); background: var(--mb-teal-light); }
+.mb-navbar .nav-link.active { font-weight: 800; }
+.mb-navbar .navbar-toggler { border: 1px solid var(--mb-border); border-radius: .65rem; padding: .45rem .65rem; }
+.mb-navbar .navbar-toggler:focus { box-shadow: var(--mb-focus); }
+.nav-user { display: flex; align-items: center; gap: .65rem; min-width: 0; color: var(--mb-navy); font-weight: 600; font-size: .875rem; }
+.nav-user-name { overflow-wrap: anywhere; }
+.user-initials { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; background: var(--mb-teal-light); color: var(--mb-teal-dark); font-size: .8rem; font-weight: 800; text-transform: uppercase; }
+
+/* Buttons — Bootstrap state variables, not background-only overrides */
+.btn { --bs-btn-border-radius: .7rem; --bs-btn-font-weight: 700; --bs-btn-padding-x: 1.1rem; --bs-btn-padding-y: .65rem; transition: background-color var(--mb-transition), border-color var(--mb-transition), color var(--mb-transition), box-shadow var(--mb-transition); }
+.btn-sm { --bs-btn-padding-x: .8rem; --bs-btn-padding-y: .4rem; --bs-btn-font-size: .85rem; }
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--mb-teal-dark);
+  --bs-btn-border-color: var(--mb-teal-dark);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #065C58;
+  --bs-btn-hover-border-color: #065C58;
+  --bs-btn-focus-shadow-rgb: 12,140,135;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #064E4B;
+  --bs-btn-active-border-color: #064E4B;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--mb-teal-dark);
+  --bs-btn-disabled-border-color: var(--mb-teal-dark);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--mb-teal-dark);
+  --bs-btn-border-color: var(--mb-teal);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--mb-teal-dark);
+  --bs-btn-hover-border-color: var(--mb-teal-dark);
+  --bs-btn-focus-shadow-rgb: 12,140,135;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #064E4B;
+  --bs-btn-active-border-color: #064E4B;
+  --bs-btn-disabled-color: var(--mb-teal-dark);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--mb-teal);
+}
+
+/* Cards and avatars */
+.card { --bs-card-bg: var(--mb-surface); --bs-card-border-color: var(--mb-border); --bs-card-border-radius: var(--mb-radius); --bs-card-inner-border-radius: calc(var(--mb-radius) - 1px); --bs-card-spacer-x: 1.25rem; --bs-card-spacer-y: 1.25rem; box-shadow: var(--mb-shadow); }
+.card-header,.card-footer { background: transparent; }
+.doctor-card { transition: transform var(--mb-transition), box-shadow var(--mb-transition); }
+@media (hover: hover) { .doctor-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(11,35,64,.10); } }
+.avatar,.doctor-avatar { display: inline-block; width: 96px; height: 96px; object-fit: cover; border-radius: 50%; background: var(--mb-teal-light); flex-shrink: 0; }
+.avatar-sm { width: 40px; height: 40px; }
+.avatar-lg { width: 128px; height: 128px; }
+
+/* Specialty filters and selectable appointment times */
+.specialty-pill,.time-slot,.time-slot-pill { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid var(--mb-border); background: var(--mb-surface); color: var(--mb-navy); border-radius: 999px; padding: .55rem .95rem; font: inherit; font-size: .875rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: background var(--mb-transition), border-color var(--mb-transition), color var(--mb-transition); }
+.time-slot,.time-slot-pill { min-height: 44px; min-width: 90px; font-variant-numeric: tabular-nums; }
+.specialty-pill:hover,.time-slot:hover,.time-slot-pill:hover { background: var(--mb-teal-light); border-color: var(--mb-teal); color: var(--mb-teal-dark); }
+:is(.specialty-pill,.time-slot,.time-slot-pill):is(.active,.selected,.is-selected,[aria-pressed="true"],[aria-selected="true"]), .btn-check:checked + :is(.specialty-pill,.time-slot,.time-slot-pill) { background: var(--mb-teal-dark); border-color: var(--mb-teal-dark); color: #fff; }
+.btn-check:focus-visible + :is(.specialty-pill,.time-slot,.time-slot-pill) { outline: 2px solid var(--mb-teal-dark); outline-offset: 3px; }
+:is(.specialty-pill,.time-slot,.time-slot-pill):is(:disabled,.disabled,[aria-disabled="true"]) { opacity: .5; cursor: not-allowed; pointer-events: none; }
+
+/* Appointment status badges */
+.status-badge,.badge { font-weight: 700; border-radius: 999px; padding: .45em .8em; }
+.status-badge { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; line-height: 1.35; }
+.status-confirmed,.badge-confirmed { color: var(--mb-confirmed); background: var(--mb-confirmed-bg); }
+.status-pending,.badge-pending { color: var(--mb-pending); background: var(--mb-pending-bg); }
+.status-cancelled,.badge-cancelled { color: var(--mb-cancelled); background: var(--mb-cancelled-bg); }
+.status-completed,.badge-completed { color: var(--mb-completed); background: var(--mb-completed-bg); }
+
+/* Alerts and forms */
+.alert { --bs-alert-border-radius: .85rem; font-size: .9rem; }
+.alert-success { --bs-alert-color: var(--mb-confirmed); --bs-alert-bg: var(--mb-confirmed-bg); --bs-alert-border-color: #B9E4CA; }
+.alert-warning { --bs-alert-color: var(--mb-pending); --bs-alert-bg: var(--mb-pending-bg); --bs-alert-border-color: #F0D89A; }
+.alert-danger { --bs-alert-color: var(--mb-danger); --bs-alert-bg: #FDECEF; --bs-alert-border-color: #F2C4CC; }
+.alert-info { --bs-alert-color: var(--mb-completed); --bs-alert-bg: var(--mb-completed-bg); --bs-alert-border-color: #C5DBF6; }
+.form-label, .form-check-label { font-weight: 600; }
+.form-control,.form-select { background-color: var(--mb-surface); border-color: var(--mb-border); border-radius: .7rem; color: var(--mb-navy); min-height: 44px; padding: .65rem .85rem; font-size: .9rem; }
+.form-select { padding-right: 2.5rem; }
+.form-control:focus,.form-select:focus { background-color: var(--mb-surface); border-color: var(--mb-teal); box-shadow: var(--mb-focus); color: var(--mb-navy); }
+.form-control::placeholder { color: var(--mb-muted); opacity: 1; }
+.form-check-input:checked { background-color: var(--mb-teal-dark); border-color: var(--mb-teal-dark); }
+.form-check-input:focus { border-color: var(--mb-teal); box-shadow: var(--mb-focus); }
+.form-text,.helptext { color: var(--mb-muted); font-size: .85rem; }
+.errorlist { color: var(--mb-danger); font-size: .85rem; padding-left: 1.25rem; }
+
+/* Footer */
+.mb-footer { background: var(--mb-navy); color: #D6E3EE; padding: 2rem 0; margin-top: auto; font-size: .875rem; }
+.footer-logo { display: block; height: 28px; width: auto; max-width: 100%; }
+.mb-footer a { color: #E3F5F3; text-decoration: none; }
+.mb-footer a:hover { color: #fff; text-decoration: underline; }
+.mb-footer p { margin: 0; }
+.footer-divider { border-color: rgba(255,255,255,.2); opacity: 1; }
+@media (max-width: 991.98px) {
+  .mb-navbar .navbar-collapse { padding-top: 1rem; }
+  .mb-navbar .nav-user { padding-top: .75rem; border-top: 1px solid var(--mb-border); margin-top: .5rem; }
+  .mb-navbar .nav-action { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .doctor-card:hover { transform: none; }
+}

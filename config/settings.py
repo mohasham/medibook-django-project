@@ -113,6 +113,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, images)
 # ---------------------------------------------------------------
 STATIC_URL = 'static/'
+# Project-wide static files (our CSS, logo, images). Part of the code, in git.
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 
 # ---------------------------------------------------------------
