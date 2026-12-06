@@ -73,18 +73,64 @@
   </div>
 
   <footer class="mb-footer">
-    <div class="container">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div>
-          <a href="{% url 'home' %}" class="d-inline-block mb-2">
-            <img class="footer-logo" src="{% static 'img/logo-white.svg' %}" alt="MediBook">
-          </a>
-          <p>Healthcare, made simpler.</p>
+    {# Decorative wave on top and faint heart-pulse pattern behind (hidden from screen readers). #}
+    <div class="footer-wave" aria-hidden="true">
+      <svg viewBox="0 0 1440 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,65 C240,-35 480,115 760,55 C1040,-5 1240,0 1440,40 L1440,100 L0,100 Z" fill="currentColor"/></svg>
+    </div>
+    <div class="footer-pattern" aria-hidden="true">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><path d="M-50 170 H440 L470 140 L500 200 L550 65 L600 260 L650 170 H1490" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="container footer-content">
+      {# Sign-up banner: visitors only, and not on the login/register pages themselves. #}
+      {% if not user.is_authenticated and request.resolver_match.namespace != 'accounts' %}
+        <div class="footer-cta">
+          <div class="footer-cta-copy">
+            <div class="footer-cta-icon" aria-hidden="true"><i class="bi bi-calendar2-check"></i></div>
+            <div><h2 class="footer-cta-title">Ready to book your first visit?</h2><p>Your next appointment starts here.</p></div>
+          </div>
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary footer-cta-btn">Create an account <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
         </div>
-        <a href="{% url 'home' %}">Home</a>
+      {% endif %}
+      <div class="row g-4 g-lg-5 footer-main">
+        <div class="col-12 col-md-5">
+          <a href="{% url 'home' %}" class="footer-brand"><img class="footer-logo" src="{% static 'img/logo-white.svg' %}" alt="MediBook"></a>
+          <p class="footer-tagline">Healthcare, made simpler.</p>
+          <p class="footer-description">Find your doctor, book your appointment and manage your visits in one place.</p>
+        </div>
+        <div class="col-12 col-md-3">
+          <h2 class="footer-heading">Quick links</h2>
+          {# Same role logic as the navbar. #}
+          <nav aria-label="Footer">
+            <ul class="footer-links">
+              <li><a href="{% url 'home' %}"><i class="bi bi-chevron-right" aria-hidden="true"></i> Home</a></li>
+              {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                  <li><a href="{% url 'admin:index' %}"><i class="bi bi-chevron-right" aria-hidden="true"></i> Admin</a></li>
+                {% elif user.is_patient %}
+                  <li><a href="{% url 'doctors:list' %}"><i class="bi bi-chevron-right" aria-hidden="true"></i> Doctors</a></li>
+                  <li><a href="{% url 'appointments:mine' %}"><i class="bi bi-chevron-right" aria-hidden="true"></i> My appointments</a></li>
+                {% endif %}
+              {% else %}
+                <li><a href="{% url 'accounts:login' %}"><i class="bi bi-chevron-right" aria-hidden="true"></i> Log in</a></li>
+                <li><a href="{% url 'accounts:register' %}"><i class="bi bi-chevron-right" aria-hidden="true"></i> Register</a></li>
+              {% endif %}
+            </ul>
+          </nav>
+        </div>
+        <div class="col-12 col-md-4">
+          <h2 class="footer-heading">Good to know</h2>
+          <ul class="footer-features">
+            <li><span class="footer-feature-icon" aria-hidden="true"><i class="bi bi-check-circle"></i></span><span>Instant confirmation</span></li>
+            <li><span class="footer-feature-icon" aria-hidden="true"><i class="bi bi-clock"></i></span><span>Change or cancel up to 2 hours before your visit</span></li>
+            <li><span class="footer-feature-icon" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span><span>Book appointments online</span></li>
+          </ul>
+        </div>
       </div>
-      <hr class="footer-divider my-3">
-      <p>&copy; {% now "Y" %} MediBook. All rights reserved.</p>
+      <hr class="footer-divider">
+      <div class="footer-bottom">
+        <p>&copy; {% now "Y" %} MediBook</p>
+        <a href="#main-content" class="footer-back-top">Back to top <span class="footer-top-icon" aria-hidden="true"><i class="bi bi-arrow-up"></i></span></a>
+      </div>
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

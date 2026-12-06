@@ -21,11 +21,23 @@ class PatientRegistrationForm(BootstrapFormMixin, UserCreationForm):
         # by editing the form in their browser.
         fields = ("username", "first_name", "last_name", "email", "phone")
 
+    # Fields the model allows to be empty, but a patient sign-up must fill:
+    # - names: shown in the navbar and to doctors instead of the username
+    # - email: needed for appointment reminders (step 9)
+    # Phone stays optional.
+    REQUIRED_ON_SIGNUP = ("first_name", "last_name", "email")
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Replace the long always-visible rule list with one short hint.
-        # The rules are still enforced: bad passwords show real errors
-        # after submitting.
+        for name in self.REQUIRED_ON_SIGNUP:
+            # Validated by Django on submit, and adds the HTML "required"
+            # attribute that screen readers announce.
+            self.fields[name].required = True
+
+        # Shorter hints. The red * already says a field is required,
+        # so the word "Required." is dropped from the username hint.
+        # The rules themselves are unchanged and still enforced.
+        self.fields["username"].help_text = "Letters, digits and @/./+/-/_ only."
         self.fields["password1"].help_text = "At least 8 characters."
         self.fields["password2"].help_text = ""
 

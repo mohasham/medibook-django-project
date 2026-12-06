@@ -1,18 +1,43 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Register{% endblock %}
-{% block content %}
-  <div class="row justify-content-center">
-    <div class="col-md-6">
-      <div class="card shadow-sm"><div class="card-body">
-        <h1 class="h4 mb-3">Create a patient account</h1>
-        <form method="post" novalidate>
+{% block fullwidth %}
+<main class="auth-page auth-register-page">
+  <div class="auth-layout">
+    <aside class="auth-visual" aria-labelledby="auth-visual-title">
+      <div class="auth-visual-inner">
+        <div class="auth-art">
+          <span class="auth-orbit" aria-hidden="true"></span>
+          <img class="auth-illustration" src="{% static 'img/login.webp' %}" alt="" width="1122" height="1402">
+          <div class="auth-info auth-info-confirm">
+            <span class="auth-info-icon"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+            <span>Instant confirmation</span>
+          </div>
+          <div class="auth-info auth-info-clock">
+            <span class="auth-info-icon"><i class="bi bi-clock" aria-hidden="true"></i></span>
+            <span>Change plans up to 2 hours before your visit</span>
+          </div>
+        </div>
+        <div class="auth-visual-copy">
+          <h2 id="auth-visual-title">Book your first visit in minutes.</h2>
+          <p>Find your doctor, choose your time and manage your visits with MediBook.</p>
+        </div>
+      </div>
+    </aside>
+    <section class="auth-form-panel" aria-labelledby="auth-title">
+      <div class="auth-form-inner">
+        <h1 class="page-title" id="auth-title">Create a patient account</h1>
+        <p class="page-subtitle">Create your account to find a doctor and book your visit.</p>
+        <form method="post" novalidate class="auth-form">
           {% csrf_token %}
-          {# Replaces {{ form.as_p }} with the Bootstrap-styled version. #}
-          {% include "accounts/_form_fields.html" %}
-          <button class="btn btn-primary w-100">Register</button>
+          {# Legend for the red asterisks. #}
+          <p class="required-note"><span class="required-mark" aria-hidden="true">*</span> Required fields</p>
+          {% include "accounts/_form_fields.html" with show_required=True %}
+          <button type="submit" class="btn btn-primary w-100 auth-submit">Create account <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
         </form>
-        <p class="mt-3 mb-0">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
-      </div></div>
-    </div>
+        <p class="auth-switch">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+      </div>
+    </section>
   </div>
+</main>
 {% endblock %}
