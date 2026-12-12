@@ -1,13 +1,146 @@
 {% extends "base.html" %}
-{% block title %}Welcome{% endblock %}
-{% block content %}
-  {# Temporary placeholder. The real landing page comes in a later step. #}
-  <div class="text-center py-5">
-    <h1 class="page-title">Book your doctor online</h1>
-    <p class="page-subtitle">Find a specialist, pick a time, and you're booked.</p>
-    <div class="d-flex gap-2 justify-content-center">
-      <a href="{% url 'accounts:register' %}" class="btn btn-primary">Create an account</a>
-      <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary">Log in</a>
+{% load static %}
+{% block title %}Book your doctor online{% endblock %}
+{% block fullwidth %}
+<main class="landing-page">
+  <section class="landing-hero" aria-labelledby="landing-title">
+    <div class="landing-hero-decoration" aria-hidden="true"></div>
+    <div class="container position-relative">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-6">
+          <div class="landing-hero-copy">
+            <span class="landing-eyebrow"><i class="bi bi-calendar2-check" aria-hidden="true"></i> Online appointments, no phone calls</span>
+            <h1 id="landing-title" class="page-title landing-title">Book the right doctor, <span>at a time that suits you.</span></h1>
+            <p class="page-subtitle landing-intro">Browse doctors by specialty, see real free times and book in a few clicks. Reschedule or cancel from your account.</p>
+            <div class="landing-actions">
+              <a class="btn btn-primary" href="{% url 'accounts:register' %}">Create a free account <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+              <a class="btn btn-outline-primary" href="{% url 'accounts:login' %}">Log in</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="landing-visual">
+            <div class="landing-blob" aria-hidden="true"></div>
+            <div class="landing-orbit" aria-hidden="true"></div>
+            <img class="landing-hero-image" src="{% static 'img/hero.webp' %}" alt="Illustration of a patient planning a medical appointment" fetchpriority="high">
+            <div class="landing-float landing-float-confirm">
+              <span class="landing-mini-icon"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+              <span>Instant confirmation</span>
+            </div>
+            <div class="landing-float landing-float-clock">
+              <span class="landing-mini-icon"><i class="bi bi-clock" aria-hidden="true"></i></span>
+              <span>Change plans up to 2 hours before</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+    <svg class="landing-hero-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 35 C300 115 520 0 800 40 S1200 92 1440 12 V90 H0Z" fill="currentColor"/></svg>
+  </section>
+
+  <section class="container landing-search-wrap" aria-labelledby="landing-search-title">
+    <div class="card landing-search">
+      <div class="card-body">
+        <div class="row g-3 g-lg-4 align-items-center">
+          <div class="col-lg-5 d-flex align-items-center gap-3">
+            <span class="landing-search-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+            <div><h2 id="landing-search-title" class="h5 mb-1">Find a doctor by specialty</h2><p class="text-muted small mb-0">Choose the specialty you need.</p></div>
+          </div>
+          <div class="col-lg-7">
+            <form method="get" action="{% url 'doctors:list' %}" class="row g-2 align-items-end">
+              <div class="col-12 col-sm">
+                <label for="landing-specialty" class="form-label small mb-1">Specialty</label>
+                <select id="landing-specialty" name="specialty" class="form-select">
+                  <option value="">All specialties</option>
+                  {% for s in specialties %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-12 col-sm-auto"><button type="submit" class="btn btn-primary w-100">Find doctors <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section landing-steps-section" aria-labelledby="landing-steps-title">
+    <div class="container">
+      <header class="landing-section-heading text-center">
+        <span class="landing-kicker">A simpler way to book</span>
+        <h2 id="landing-steps-title" class="page-title">How it works</h2>
+        <p class="page-subtitle">From finding a specialist to confirming your visit.</p>
+      </header>
+      <ol class="landing-steps row row-cols-1 row-cols-md-3 g-4 list-unstyled mb-0">
+        <li class="col"><div class="landing-step"><div class="landing-step-icon"><i class="bi bi-search" aria-hidden="true"></i><span class="landing-step-number">1</span></div><h3 class="h5">Find a doctor</h3><p>Browse doctors and choose a specialty that fits your needs.</p></div></li>
+        <li class="col"><div class="landing-step"><div class="landing-step-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i><span class="landing-step-number">2</span></div><h3 class="h5">Pick a time</h3><p>Select an available appointment time from the doctor's schedule.</p></div></li>
+        <li class="col"><div class="landing-step"><div class="landing-step-icon"><i class="bi bi-check-circle" aria-hidden="true"></i><span class="landing-step-number">3</span></div><h3 class="h5">Get confirmed</h3><p>Confirm your booking and view it in your account.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="landing-section landing-specialties" aria-labelledby="landing-specialties-title">
+    <svg class="landing-section-wave" viewBox="0 0 1440 65" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0 H1440 V30 C1120 75 850 0 570 30 S200 65 0 20Z" fill="currentColor"/></svg>
+    <div class="container position-relative">
+      <header class="landing-section-heading text-center">
+        <span class="landing-kicker">Explore your options</span>
+        <h2 id="landing-specialties-title" class="page-title">Our specialties</h2>
+        <p class="page-subtitle">Browse doctors by their area of care.</p>
+      </header>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3 g-lg-4 justify-content-center">
+        {% for s in specialties %}
+          <div class="col"><a class="card landing-specialty-card h-100" href="{% url 'doctors:list' %}?specialty={{ s.id }}">
+            <span class="landing-specialty-icon"><i class="bi {{ s.icon }}" aria-hidden="true"></i></span>
+            <span class="landing-specialty-name">{{ s.name }}</span>
+            <i class="bi bi-arrow-right landing-specialty-arrow" aria-hidden="true"></i>
+          </a></div>
+        {% empty %}
+          <div class="col-12 w-100"><p class="text-muted text-center mb-0">No specialties are currently listed.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% if doctors %}
+  <section class="landing-section landing-doctors" aria-labelledby="landing-doctors-title">
+    <div class="container">
+      <header class="landing-section-heading text-center">
+        <span class="landing-kicker">Find your specialist</span>
+        <h2 id="landing-doctors-title" class="page-title">Meet our doctors</h2>
+        <p class="page-subtitle">Explore doctor profiles and available appointment times.</p>
+      </header>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 justify-content-center">
+        {% for d in doctors|slice:':3' %}
+          <div class="col">
+            <article class="card doctor-card directory-card h-100">
+              <div class="directory-card-art" aria-hidden="true"></div>
+              <div class="card-body d-flex flex-column">
+                <div class="directory-profile text-center">
+                  <div class="directory-avatar-wrap">{% include "doctors/_avatar.html" with doctor=d size=96 %}</div>
+                  <h3 class="directory-doctor-name">{{ d }}</h3>
+                  {% if d.specialties.all %}<div class="directory-specialties">
+                    {% for s in d.specialties.all %}<span class="specialty-pill directory-specialty"><i class="bi {{ s.icon }}" aria-hidden="true"></i> {{ s.name }}</span>{% endfor %}
+                  </div>{% endif %}
+                  {% if d.bio %}<p class="directory-bio">{{ d.bio|truncatechars:90 }}</p>{% endif %}
+                </div>
+                <div class="directory-card-actions mt-auto">
+                  <div class="directory-availability{% if not d.next_available %} is-unavailable{% endif %}">
+                    <span class="directory-calendar" aria-hidden="true"><i class="bi bi-calendar3"></i></span>
+                    <div class="directory-availability-copy">
+                      <span class="directory-availability-label">Next available</span>
+                      {% if d.next_available %}<time datetime="{{ d.next_available|date:'c' }}">{{ d.next_available|date:"D, j M" }} at {{ d.next_available|time:"g:i A" }}</time>
+                      {% else %}<span class="text-muted">No free times in the next 2 weeks</span>{% endif %}
+                    </div>
+                  </div>
+                  <a href="{% url 'doctors:detail' d.pk %}" class="btn btn-primary w-100 directory-view-times" aria-label="View times for {{ d }}">View times <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="text-center mt-4"><a class="btn btn-outline-primary" href="{% url 'doctors:list' %}">See all doctors <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a></div>
+    </div>
+  </section>
+  {% endif %}
+</main>
 {% endblock %}

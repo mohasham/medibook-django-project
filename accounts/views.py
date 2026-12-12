@@ -2,6 +2,9 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.shortcuts import redirect, render
 
+from doctors.models import Doctor, Specialty
+from doctors.views import next_available
+
 from .forms import PatientRegistrationForm
 
 
@@ -25,9 +28,21 @@ def register(request):
 
 def home(request):
     """The site's front page.
-    - Logged-out visitors see the public landing page (landing.html).
+    - Logged-out visitors see the public landing page (landing.html),
+      filled with REAL data: all specialties and up to 3 active doctors.
     - Logged-in users see their personal home page (home.html).
     No @login_required here, on purpose: visitors must be able to see it."""
     if not request.user.is_authenticated:
-        return render(request, "landing.html")
+        doctors = list(
+            Doctor.objects.filter(is_active=True)
+            .select_related("user")
+            .prefetch_related("specialties")[:3]
+        )
+        # Same "next free time" as on the Doctors list page.
+        for d in doctors:
+            d.next_available = next_available(d)
+        return render(request, "landing.html", {
+            "specialties": Specialty.objects.all(),
+            "doctors": doctors,
+        })
     return render(request, "home.html")
