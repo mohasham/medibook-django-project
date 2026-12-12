@@ -1,13 +1,15 @@
 {# Reusable doctor avatar: uploaded photo, or initials in a circle. #}
-{# Usage: {% include "doctors/_avatar.html" with doctor=some_doctor size=40 %} #}
-{# "size" is the width/height in pixels. #}
+{# Usage: {% include "doctors/_avatar.html" with doctor=X size=N %} #}
 {% if doctor.photo %}
-  <img src="{{ doctor.photo.url }}" alt="{{ doctor }}" class="rounded-circle flex-shrink-0"
-       width="{{ size }}" height="{{ size }}" style="object-fit:cover">
+  <img src="{{ doctor.photo.url }}" alt="{{ doctor }}"
+       class="avatar mb-doctor-avatar rounded-circle flex-shrink-0"
+       width="{{ size }}" height="{{ size }}"
+       style="width:{{ size }}px;height:{{ size }}px;object-fit:cover">
 {% else %}
-  {# widthratio size 5 2 = size * 2/5, so the letters scale with the circle. #}
-  <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0"
-       style="width:{{ size }}px;height:{{ size }}px;font-size:{% widthratio size 5 2 %}px">
-    {{ doctor.user.first_name|first }}{{ doctor.user.last_name|first }}
-  </div>
+  <span class="avatar mb-doctor-avatar mb-doctor-avatar-initials rounded-circle d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+        role="img" aria-label="{{ doctor }}"
+        style="width:{{ size }}px;height:{{ size }}px;font-size:{% widthratio size 5 2 %}px">
+    {# Initials from the name; if the admin left the name empty, the username's first letter. #}
+    {% if doctor.user.first_name or doctor.user.last_name %}{{ doctor.user.first_name|first }}{{ doctor.user.last_name|first }}{% else %}{{ doctor.user.username|first|upper }}{% endif %}
+  </span>
 {% endif %}

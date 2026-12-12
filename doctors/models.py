@@ -3,6 +3,7 @@ import uuid
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 
 
@@ -23,6 +24,17 @@ class Specialty(models.Model):
     # Name of a medical specialty, e.g. "Cardiology".
     # unique=True: the DB refuses duplicates.
     name = models.CharField(max_length=100, unique=True)
+
+    # Bootstrap Icons class shown next to the name, e.g. "bi-heart-pulse".
+    # Browse names at https://icons.getbootstrap.com
+    # The validator only allows "bi-" + lowercase letters, digits and dashes,
+    # so nothing else can be injected into the page.
+    icon = models.CharField(
+        max_length=40,
+        default="bi-hospital",
+        validators=[RegexValidator(r"^bi-[a-z0-9-]+$", "Use a Bootstrap icon name like bi-heart-pulse.")],
+        help_text="Bootstrap Icons class, e.g. bi-heart-pulse",
+    )
 
     class Meta:
         # Without this the admin would say "Specialtys".

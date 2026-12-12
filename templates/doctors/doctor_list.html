@@ -1,36 +1,76 @@
 {% extends "base.html" %}
 {% block title %}Doctors{% endblock %}
 {% block content %}
-  <h1 class="h3 mb-3">Our doctors</h1>
+<section class="doctors-directory" aria-labelledby="doctors-title">
+  <header class="directory-header">
+    <span class="directory-eyebrow"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Find your specialist</span>
+    <h1 id="doctors-title" class="page-title">Our Doctors</h1>
+    <p class="page-subtitle">Find and book an appointment with our specialists.</p>
+  </header>
 
-  {# Submits automatically when the choice changes. #}
-  <form method="get" class="mb-3">
-    <select name="specialty" class="form-select w-auto d-inline" onchange="this.form.submit()">
-      <option value="">All specialties</option>
-      {% for s in specialties %}
-        <option value="{{ s.id }}" {% if selected == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
-      {% endfor %}
-    </select>
-  </form>
+  <nav class="directory-filters" aria-label="Filter by specialty">
+    <a href="{% url 'doctors:list' %}" class="specialty-pill{% if not selected %} active{% endif %}"{% if not selected %} aria-current="page"{% endif %}>
+      <i class="bi bi-grid" aria-hidden="true"></i> All specialties
+    </a>
+    {% for s in specialties %}
+      <a href="{% url 'doctors:list' %}?specialty={{ s.id }}" class="specialty-pill{% if selected == s.id|stringformat:'s' %} active{% endif %}"{% if selected == s.id|stringformat:'s' %} aria-current="page"{% endif %}>
+        <i class="bi {{ s.icon }}" aria-hidden="true"></i> {{ s.name }}
+      </a>
+    {% endfor %}
+  </nav>
 
-  <div class="row g-3">
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 directory-grid">
     {% for d in doctors %}
-      <div class="col-md-4">
-        <div class="card shadow-sm h-100"><div class="card-body">
-          {# Uploaded photo if there is one, otherwise initials in a circle. #}
-          {# The logic lives in the shared partial doctors/_avatar.html, #}
-          {# so the list, the detail page and My appointments all match. #}
-          <div class="mb-2">
-            {% include "doctors/_avatar.html" with doctor=d size=80 %}
+      <div class="col">
+        <article class="card doctor-card directory-card h-100">
+          <div class="directory-card-art" aria-hidden="true"></div>
+          <div class="card-body d-flex flex-column">
+            <div class="directory-profile text-center">
+              <div class="directory-avatar-wrap">
+                {% include "doctors/_avatar.html" with doctor=d size=112 only %}
+              </div>
+              <h2 class="directory-doctor-name">{{ d }}</h2>
+              {% if d.specialties.all %}
+              <div class="directory-specialties">
+                {% for s in d.specialties.all %}
+                  <span class="specialty-pill directory-specialty"><i class="bi {{ s.icon }}" aria-hidden="true"></i> {{ s.name }}</span>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% if d.bio %}
+                <p class="directory-bio">{{ d.bio|truncatechars:90 }}</p>
+              {% endif %}
+            </div>
+            <div class="directory-card-actions mt-auto">
+              <div class="directory-availability{% if not d.next_available %} is-unavailable{% endif %}">
+                <span class="directory-calendar" aria-hidden="true"><i class="bi bi-calendar3"></i></span>
+                <div class="directory-availability-copy">
+                  <span class="directory-availability-label">Next available</span>
+                  {% if d.next_available %}
+                    <time datetime="{{ d.next_available|date:'c' }}">{{ d.next_available|date:"D, j M" }} at {{ d.next_available|time:"g:i A" }}</time>
+                  {% else %}
+                    <span class="text-muted">No free times in the next 2 weeks</span>
+                  {% endif %}
+                </div>
+              </div>
+              <a href="{% url 'doctors:detail' d.pk %}" class="btn btn-primary w-100 directory-view-times" aria-label="View times for {{ d }}">
+                View times <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
           </div>
-          <h2 class="h5">{{ d }}</h2>
-          <p class="text-muted small mb-2">{% for s in d.specialties.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-          <p>{{ d.bio|truncatechars:100 }}</p>
-          <a href="{% url 'doctors:detail' d.pk %}" class="btn btn-primary btn-sm">View times</a>
-        </div></div>
+        </article>
       </div>
     {% empty %}
-      <p class="text-muted">No doctors found.</p>
+      <div class="col-12 w-100">
+        <div class="card directory-empty text-center">
+          <div class="card-body">
+            <span class="directory-empty-icon" aria-hidden="true"><i class="bi bi-person-search"></i></span>
+            <h2 class="h5">No doctors found for this specialty.</h2>
+            <a href="{% url 'doctors:list' %}" class="btn btn-outline-primary mt-2">All specialties</a>
+          </div>
+        </div>
+      </div>
     {% endfor %}
   </div>
+</section>
 {% endblock %}

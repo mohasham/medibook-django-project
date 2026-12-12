@@ -6,7 +6,7 @@ from .models import Availability, Doctor, Specialty
 
 @admin.register(Specialty)
 class SpecialtyAdmin(admin.ModelAdmin):
-    list_display = ("name",)
+    list_display = ("name","icon")
     search_fields = ("name",)
 
 

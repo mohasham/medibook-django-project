@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+  {# Temporary placeholder. The real landing page comes in a later step. #}
+  <div class="text-center py-5">
+    <h1 class="page-title">Book your doctor online</h1>
+    <p class="page-subtitle">Find a specialist, pick a time, and you're booked.</p>
+    <div class="d-flex gap-2 justify-content-center">
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary">Create an account</a>
+      <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary">Log in</a>
+    </div>
+  </div>
+{% endblock %}
