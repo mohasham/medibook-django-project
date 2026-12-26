@@ -1,0 +1,121 @@
+{# Reusable time picker. Inputs: days, action, submit_label. #}
+{# Used by the doctor detail page (booking) and later the reschedule page. #}
+{% if days %}
+  <form method="post" action="{{ action }}" class="slot-picker" data-slot-picker>
+    {% csrf_token %}
+    <div class="slot-step-heading">
+      <span class="slot-step-number" aria-hidden="true">1</span>
+      <h3 class="h6 mb-0">Select a date</h3>
+    </div>
+    <div class="nav nav-pills slot-days" id="slot-day-tabs" role="tablist" aria-label="Available dates">
+      {% for entry in days %}
+        <button type="button" class="nav-link slot-day{% if forloop.first %} active{% endif %}"
+                id="slot-day-tab-{{ forloop.counter }}"
+                data-bs-toggle="pill" data-bs-target="#slot-day-pane-{{ forloop.counter }}"
+                role="tab" aria-controls="slot-day-pane-{{ forloop.counter }}"
+                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+          <span class="slot-day-weekday">{{ entry.day|date:"D" }}</span>
+          <span class="slot-day-date">{{ entry.day|date:"j M" }}</span>
+          <span class="slot-day-free">{{ entry.slots|length }} free</span>
+        </button>
+      {% endfor %}
+    </div>
+
+    <fieldset class="slot-fieldset">
+      <legend class="visually-hidden">Choose one appointment start time</legend>
+      <div class="slot-step-heading">
+        <span class="slot-step-number" aria-hidden="true">2</span>
+        <h3 class="h6 mb-0">Select a time</h3>
+      </div>
+      <div class="tab-content slot-panes">
+        {% for entry in days %}
+          <div class="tab-pane{% if forloop.first %} show active{% endif %}"
+               id="slot-day-pane-{{ forloop.counter }}"
+               data-slot-pane>
+            <h4 class="slot-pane-date">{{ entry.day|date:"l, j M" }}</h4>
+            <div class="slot-times">
+              {% for slot in entry.slots %}
+                <div class="slot-option">
+                  {# name and value are required by the Python view. Do not change. #}
+                  <input type="radio" class="btn-check" name="start_time"
+                         id="slot-{{ forloop.parentloop.counter }}-{{ forloop.counter }}"
+                         value="{{ slot.isoformat }}" required
+                         data-summary="{{ entry.day|date:'l, j M' }} at {{ slot|time:'g:i A' }}">
+                  <label class="time-slot" for="slot-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
+                    <span class="visually-hidden">{{ entry.day|date:"l, j M" }} at </span>{{ slot|time:"g:i A" }}
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="slot-summary">
+      <span class="slot-summary-icon" aria-hidden="true"><i class="bi bi-calendar-event"></i></span>
+      <div class="slot-summary-copy">
+        <h3 class="h6 mb-1">Booking summary</h3>
+        <p class="mb-0" data-slot-summary role="status" aria-live="polite" aria-atomic="true">Pick a time to continue</p>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary slot-submit w-100">{{ submit_label }} <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+    <p class="slot-policy mb-0">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      <span>You can reschedule or cancel up to 2 hours before your visit.</span>
+    </p>
+  </form>
+
+  <script>
+  // Optional enhancement: day tabs, live summary, button disabled until a time is picked.
+  // Without JavaScript the form still works (all days shown, radios are required).
+  document.addEventListener('DOMContentLoaded', function () {
+    const picker = document.querySelector('[data-slot-picker]');
+    if (!picker) return;
+    const radios = Array.from(picker.querySelectorAll('input[name="start_time"]'));
+    const submit = picker.querySelector('[type="submit"]');
+    const summary = picker.querySelector('[data-slot-summary]');
+    const tabs = Array.from(picker.querySelectorAll('[data-bs-toggle="pill"]'));
+    const hasTabs = Boolean(window.bootstrap && window.bootstrap.Tab);
+
+    function showRadioDay(radio) {
+      if (!hasTabs || !radio) return;
+      const pane = radio.closest('.tab-pane');
+      const tab = tabs.find(t => t.getAttribute('aria-controls') === pane.id);
+      if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
+    }
+    function update() {
+      const chosen = radios.find(radio => radio.checked);
+      summary.textContent = chosen ? chosen.dataset.summary : 'Pick a time to continue';
+      submit.disabled = !chosen;
+    }
+    if (hasTabs) {
+      tabs.forEach(tab => {
+        const pane = document.getElementById(tab.getAttribute('aria-controls'));
+        pane.setAttribute('role', 'tabpanel');
+        pane.setAttribute('aria-labelledby', tab.id);
+        bootstrap.Tab.getOrCreateInstance(tab);
+      });
+      picker.classList.add('slot-picker--tabs');
+      showRadioDay(radios.find(radio => radio.checked));
+    }
+    picker.addEventListener('change', function (event) {
+      if (radios.includes(event.target)) {
+        showRadioDay(event.target);
+        update();
+      }
+    });
+    window.addEventListener('pageshow', function () {
+      showRadioDay(radios.find(radio => radio.checked));
+      update();
+    });
+    update();
+  });
+  </script>
+{% else %}
+  <div class="slot-empty text-center">
+    <span class="directory-empty-icon" aria-hidden="true"><i class="bi bi-calendar-x"></i></span>
+    <h3 class="h5">No free times in the next 7 days.</h3>
+    <a href="{% url 'doctors:list' %}" class="btn btn-outline-primary mt-2">Back to all doctors</a>
+  </div>
+{% endif %}

@@ -1,39 +1,56 @@
-{# Starts from base.html: navbar, Bootstrap and messages come from there. #}
 {% extends "base.html" %}
 {% block title %}{{ doctor }}{% endblock %}
 {% block content %}
-  <a href="{% url 'doctors:list' %}">&larr; All doctors</a>
-
-  {# Header: photo (or initials) beside the doctor's name. #}
-  {# The avatar comes from the shared partial doctors/_avatar.html. #}
-  <div class="d-flex align-items-center gap-3 mt-2">
-    {% include "doctors/_avatar.html" with doctor=doctor size=72 %}
-    <h1 class="h3 m-0">{{ doctor }}</h1>
+<section class="doctor-detail" aria-label="Doctor profile and booking">
+  <a class="detail-back" href="{% url 'doctors:list' %}">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> All doctors
+  </a>
+  <div class="row g-4 align-items-start">
+    <div class="col-12 col-lg-4">
+      <article class="card directory-card detail-profile">
+        <div class="directory-card-art" aria-hidden="true"></div>
+        <div class="card-body text-center">
+          <div class="directory-avatar-wrap">
+            {% include "doctors/_avatar.html" with doctor=doctor size=128 %}
+          </div>
+          <h1 class="page-title detail-doctor-name">{{ doctor }}</h1>
+          {% with specialties=doctor.specialties.all %}
+            {% if specialties %}
+              <div class="directory-specialties">
+                {% for s in specialties %}
+                  <span class="specialty-pill directory-specialty">
+                    <i class="bi {{ s.icon }}" aria-hidden="true"></i>{{ s.name }}
+                  </span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+          {% if doctor.bio %}
+            <div class="detail-bio text-start">
+              <h2 class="h6 mb-2">About the doctor</h2>
+              <p class="directory-bio mb-0">{{ doctor.bio }}</p>
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    </div>
+    <div class="col-12 col-lg-8">
+      <section class="card detail-booking" aria-labelledby="booking-heading">
+        <div class="card-body">
+          <div class="detail-booking-heading">
+            <span class="detail-heading-icon" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span>
+            <div>
+              <h2 id="booking-heading" class="h4 mb-1">Choose a time</h2>
+              <p class="page-subtitle mb-0">Select a day, then pick an available time.</p>
+            </div>
+          </div>
+          {% url 'appointments:book' doctor.pk as book_url %}
+          {# No "only" here: an isolated context would drop the CSRF token and break booking. #}
+          {% include "appointments/_slot_picker.html" with days=days action=book_url submit_label="Confirm booking" %}
+        </div>
+      </section>
+    </div>
   </div>
+</section>
 
-  <p class="text-muted mt-2">{% for s in doctor.specialties.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-  <p>{{ doctor.bio }}</p>
-
-  <h2 class="h5 mt-4">Available times (next 7 days)</h2>
-  {# "days" is built in doctors/views.py: only days that still have free slots. #}
-  {% for entry in days %}
-    <div class="card mb-3"><div class="card-body">
-      <h3 class="h6">{{ entry.day|date:"l, j F" }}</h3>
-      {# One form per day. Clicking a time button sends it to the "book" view. #}
-      <form method="post" action="{% url 'appointments:book' doctor.pk %}" class="d-flex flex-wrap gap-2">
-        {# Required in every POST form (CSRF protection). #}
-        {% csrf_token %}
-        {% for slot in entry.slots %}
-          {# The button's value is ISO text such as 2026-11-30T09:00:00+02:00. #}
-          {# The view turns it back into a datetime, time zone included. #}
-          <button name="start_time" value="{{ slot.isoformat }}" class="btn btn-outline-primary btn-sm">
-            {# Display only: shows 9:00 AM, does not affect the saved value. #}
-            {{ slot|time:"g:i A" }}
-          </button>
-        {% endfor %}
-      </form>
-    </div></div>
-  {% empty %}
-    <p class="text-muted">No available times in the next 7 days.</p>
-  {% endfor %}
 {% endblock %}
