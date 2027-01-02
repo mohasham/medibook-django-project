@@ -765,3 +765,323 @@ a { text-underline-offset: .2em; }
 @media (prefers-reduced-motion: reduce) {
   .slot-picker .slot-day, .slot-picker .time-slot { transition: none; }
 }
+
+/* My appointments & reschedule */
+
+/* Past = the visit happened. Soft navy, so it differs from grey "Cancelled"
+   and from green active badges. */
+.status-past {
+  color: var(--mb-navy);
+  background: var(--mb-navy-light);
+  box-shadow: inset 0 0 0 1px rgba(11, 35, 64, .12);
+}
+
+.mb-appointments, .mb-reschedule {
+  min-width: 0;
+  padding-bottom: 2.25rem; /* Leave breathing room above the footer wave. */
+}
+
+.appointments-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.appointments-section-heading {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin: 0 0 1rem;
+}
+
+.appointments-section-heading > i { color: var(--mb-teal-dark); }
+
+.appointments-upcoming {
+  display: grid;
+  gap: 1rem;
+}
+
+.appointment-card {
+  --bs-card-spacer-x: clamp(1rem, 3vw, 1.5rem);
+  --bs-card-spacer-y: 1.25rem;
+  border-inline-start: 3px solid var(--mb-teal);
+}
+
+.appointment-overview {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+  gap: .9rem;
+}
+
+.appointment-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .15rem;
+  min-height: 76px;
+  padding: .6rem .25rem;
+  border: 1px solid var(--mb-border);
+  border-radius: .9rem;
+  background: linear-gradient(145deg, var(--mb-teal-soft), var(--mb-teal-light));
+  color: var(--mb-teal-dark);
+  text-align: center;
+}
+
+.appointment-month {
+  font-size: .75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .045em;
+}
+
+.appointment-day {
+  font-size: 1.65rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.appointment-doctor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .65rem;
+  min-width: 0;
+}
+
+.appointment-doctor-copy, .appointment-history-copy,
+.reschedule-current-copy { min-width: 0; overflow-wrap: anywhere; }
+
+.appointment-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.4;
+  margin: 0 0 .4rem;
+  overflow-wrap: anywhere;
+}
+
+.appointment-specialties { justify-content: flex-start; }
+
+.appointment-specialties .specialty-pill {
+  white-space: normal;
+  text-align: start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.appointment-time {
+  display: flex;
+  align-items: baseline;
+  gap: .45rem;
+  color: var(--mb-muted);
+  font-size: .875rem;
+  font-weight: 600;
+  margin: .65rem 0 0;
+}
+
+.appointment-time i { color: var(--mb-teal-dark); flex-shrink: 0; }
+
+.appointment-status {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.appointment-card-footer {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--mb-border);
+}
+
+.appointment-actions {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+
+.appointment-actions form { margin: 0; }
+
+.appointment-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  text-align: center;
+  white-space: normal;
+}
+
+.appointment-actions .appointment-action { width: 100%; }
+
+.appointment-cancel {
+  --bs-btn-color: var(--mb-danger);
+  --bs-btn-border-color: var(--mb-danger);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--mb-danger);
+  --bs-btn-hover-border-color: var(--mb-danger);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #84202e;
+  --bs-btn-active-border-color: #84202e;
+  --bs-btn-focus-shadow-rgb: 169, 40, 57;
+}
+
+.appointment-closed {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  color: var(--mb-muted);
+  font-size: .85rem;
+}
+
+.appointment-closed i { flex-shrink: 0; }
+
+.appointment-policy {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  background: var(--mb-teal-soft);
+  border: 1px solid var(--mb-border);
+  border-radius: .9rem;
+  padding: .85rem 1rem;
+  margin-top: 1rem;
+  color: var(--mb-navy);
+  font-size: .875rem;
+}
+
+.appointment-info-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  background: var(--mb-teal-light);
+  border-radius: .7rem;
+  color: var(--mb-teal-dark);
+  font-size: 1.1rem;
+}
+
+.appointment-empty .card-body { padding: clamp(2rem, 5vw, 3.5rem) 1rem; }
+
+.appointments-history { margin-top: 2.5rem; }
+
+.appointment-history-card { box-shadow: none; }
+
+/* Quiet, compact history rows. */
+.appointment-history-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.appointment-history-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: .65rem .85rem;
+  padding: .95rem 1rem;
+}
+
+.appointment-history-row + .appointment-history-row {
+  border-top: 1px solid var(--mb-border);
+}
+
+.appointment-history-row > .status-badge {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.appointment-history-name {
+  font-size: .95rem;
+  font-weight: 700;
+  margin: 0 0 .15rem;
+}
+
+.appointment-history-copy time {
+  color: var(--mb-muted);
+  font-size: .8rem;
+}
+
+/* Reschedule: existing booking and slot picker styles remain unchanged. */
+.mb-reschedule { max-width: 900px; margin-inline: auto; }
+
+.reschedule-header { margin-bottom: 1.5rem; }
+.reschedule-header .page-title { overflow-wrap: anywhere; }
+
+.reschedule-current {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--mb-teal-soft), var(--mb-navy-light));
+  border-inline-start: 3px solid var(--mb-teal);
+  margin-bottom: 1.5rem;
+}
+
+.reschedule-current::before,
+.reschedule-current::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 180px;
+  height: 180px;
+  right: -65px;
+  top: -80px;
+  border: 1px solid var(--mb-teal);
+  border-radius: 50%;
+  opacity: .12;
+}
+
+.reschedule-current::after {
+  width: 240px;
+  height: 240px;
+  right: -95px;
+  top: -110px;
+}
+
+.reschedule-current-heading {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  color: var(--mb-teal-dark);
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.reschedule-current-details {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+}
+
+.reschedule-current .appointment-time { margin-top: .25rem; }
+
+.mb-appointments a:focus-visible,
+.mb-appointments button:focus-visible,
+.mb-reschedule a:focus-visible {
+  outline: 2px solid var(--mb-teal-dark);
+  outline-offset: 3px;
+}
+
+@media (min-width: 576px) {
+  .appointment-doctor { flex-direction: row; align-items: center; }
+  .appointment-overview { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 1.1rem; }
+  .appointment-status { grid-column: auto; justify-self: end; }
+  .appointment-actions { flex-direction: row; justify-content: flex-end; }
+  .appointment-actions .appointment-action { width: auto; }
+  .appointment-history-row { grid-template-columns: 40px minmax(0, 1fr) auto; padding: 1rem 1.25rem; }
+  .appointment-history-row > .status-badge { grid-column: auto; justify-self: end; }
+}
+
+@media (min-width: 768px) {
+  .appointments-header { flex-direction: row; align-items: center; justify-content: space-between; }
+  .appointments-header > .appointment-action { flex-shrink: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-appointments *, .mb-reschedule * { transition: none !important; }
+}

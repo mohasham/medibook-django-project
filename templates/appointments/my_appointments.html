@@ -1,48 +1,116 @@
-{# Starts from base.html: navbar, Bootstrap and messages come from there. #}
 {% extends "base.html" %}
 {% block title %}My appointments{% endblock %}
 {% block content %}
-  <h1 class="h3 mb-3">My appointments</h1>
+<div class="mb-appointments">
+  <header class="appointments-header">
+    <div>
+      <h1 class="page-title">My appointments</h1>
+      <p class="page-subtitle mb-0">View your upcoming visits and manage your appointments.</p>
+    </div>
+    <a href="{% url 'doctors:list' %}" class="btn btn-primary appointment-action">
+      <i class="bi bi-calendar-plus" aria-hidden="true"></i> Book a new visit
+    </a>
+  </header>
 
-  {# "appointments" comes from the my_appointments view: only this patient's, newest first. #}
-  <table class="table bg-white shadow-sm align-middle">
-    <thead><tr><th>Doctor</th><th>When</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    {% for a in appointments %}
-      <tr>
-        <td>
-          {# Small photo next to the doctor's name, from the shared partial. #}
-          <div class="d-flex align-items-center gap-2">
-            {% include "doctors/_avatar.html" with doctor=a.doctor size=36 %}
-            <span>{{ a.doctor }}</span>
+  <section aria-labelledby="upcoming-heading">
+    <h2 id="upcoming-heading" class="appointments-section-heading">
+      <i class="bi bi-calendar-event" aria-hidden="true"></i> Upcoming
+    </h2>
+    <div class="appointments-upcoming">
+      {% for a in upcoming %}
+        <article class="card appointment-card">
+          <div class="card-body">
+            <div class="appointment-overview">
+              <div class="appointment-date" aria-hidden="true">
+                <span class="appointment-month">{{ a.start_time|date:"M" }}</span>
+                <span class="appointment-day">{{ a.start_time|date:"j" }}</span>
+              </div>
+              <div class="appointment-doctor">
+                {% include "doctors/_avatar.html" with doctor=a.doctor size=56 %}
+                <div class="appointment-doctor-copy">
+                  <h3 class="appointment-name">{{ a.doctor }}</h3>
+                  {% with specialties=a.doctor.specialties.all %}
+                    {% if specialties %}
+                      <div class="directory-specialties appointment-specialties">
+                        {% for s in specialties %}
+                          <span class="specialty-pill directory-specialty">
+                            <i class="bi {{ s.icon }}" aria-hidden="true"></i> {{ s.name }}
+                          </span>
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  {% endwith %}
+                  <p class="appointment-time">
+                    <i class="bi bi-clock" aria-hidden="true"></i>
+                    <time datetime="{{ a.start_time|date:'c' }}">
+                      <span class="visually-hidden">{{ a.start_time|date:"j M Y" }}, </span>{{ a.start_time|date:"l" }} at {{ a.start_time|time:"g:i A" }}
+                    </time>
+                  </p>
+                </div>
+              </div>
+              <div class="appointment-status">
+                <span class="status-badge status-{{ a.badge_key }}">{{ a.badge_label }}</span>
+              </div>
+            </div>
+            <div class="appointment-card-footer">
+              {% if a.can_change %}
+                <div class="appointment-actions">
+                  <a href="{% url 'appointments:reschedule' a.pk %}" class="btn btn-outline-primary appointment-action" aria-label="Reschedule appointment with {{ a.doctor }} on {{ a.start_time|date:'j M Y, g:i A' }}">
+                    <i class="bi bi-calendar-event" aria-hidden="true"></i> Reschedule
+                  </a>
+                  <form method="post" action="{% url 'appointments:cancel' a.pk %}"
+                        onsubmit="return confirm('Cancel this appointment?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger appointment-action appointment-cancel" aria-label="Cancel appointment with {{ a.doctor }} on {{ a.start_time|date:'j M Y, g:i A' }}">
+                      <i class="bi bi-x-circle" aria-hidden="true"></i> Cancel
+                    </button>
+                  </form>
+                </div>
+              {% else %}
+                <p class="appointment-closed mb-0">
+                  <i class="bi bi-lock" aria-hidden="true"></i>
+                  Changes are closed less than {{ deadline_hours }} hours before the visit.
+                </p>
+              {% endif %}
+            </div>
           </div>
-        </td>
-        {# e.g. "Mon 30 Nov 2026, 10:00 AM" #}
-        <td>{{ a.start_time|date:"D j M Y, g:i A" }}</td>
-        {# get_status_display shows the label ("Confirmed"), not the stored value. #}
-        <td>{{ a.get_status_display }}</td>
-        <td class="text-end">
-          {# Buttons only for upcoming, active appointments. #}
-          {# Hiding them is just for the user: the service still enforces #}
-          {# the 2-hour rule and shows the reason if it applies. #}
-          {% if a.status == "confirmed" or a.status == "pending" %}
-            {% if a.start_time > now %}
-              <a href="{% url 'appointments:reschedule' a.pk %}" class="btn btn-outline-secondary btn-sm">Reschedule</a>
-              {# Cancel changes data, so it is a POST form, never a plain link. #}
-              {# confirm() asks "are you sure?" before sending. #}
-              <form method="post" action="{% url 'appointments:cancel' a.pk %}" class="d-inline"
-                    onsubmit="return confirm('Cancel this appointment?')">
-                {% csrf_token %}
-                <button class="btn btn-outline-danger btn-sm">Cancel</button>
-              </form>
-            {% endif %}
-          {% endif %}
-        </td>
-      </tr>
-    {% empty %}
-      {# Shown when the patient has no appointments at all. #}
-      <tr><td colspan="4" class="text-muted">No appointments yet. <a href="{% url 'doctors:list' %}">Find a doctor</a>.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+        </article>
+      {% empty %}
+        <div class="card appointment-empty">
+          <div class="card-body text-center">
+            <span class="directory-empty-icon" aria-hidden="true"><i class="bi bi-calendar2"></i></span>
+            <h3 class="h5 mb-3">No upcoming appointments.</h3>
+            <a href="{% url 'doctors:list' %}" class="btn btn-primary appointment-action">Find a doctor <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="appointment-policy">
+      <span class="appointment-info-icon" aria-hidden="true"><i class="bi bi-info-circle"></i></span>
+      <p class="mb-0">You can reschedule or cancel up to {{ deadline_hours }} hours before your visit.</p>
+    </div>
+  </section>
+
+  {% if past %}
+    <section class="appointments-history" aria-labelledby="history-heading">
+      <h2 id="history-heading" class="appointments-section-heading">
+        <i class="bi bi-clock-history" aria-hidden="true"></i> Past &amp; cancelled
+      </h2>
+      <div class="card appointment-history-card">
+        <ul class="appointment-history-list">
+          {% for a in past %}
+            <li class="appointment-history-row">
+              {% include "doctors/_avatar.html" with doctor=a.doctor size=40 %}
+              <div class="appointment-history-copy">
+                <h3 class="appointment-history-name">{{ a.doctor }}</h3>
+                <time datetime="{{ a.start_time|date:'c' }}">{{ a.start_time|date:"D j M Y, g:i A" }}</time>
+              </div>
+              <span class="status-badge status-{{ a.badge_key }}">{{ a.badge_label }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endif %}
+</div>
 {% endblock %}

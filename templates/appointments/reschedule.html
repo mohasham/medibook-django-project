@@ -1,26 +1,45 @@
-{# Starts from base.html: navbar, Bootstrap and messages come from there. #}
 {% extends "base.html" %}
 {% block title %}Reschedule{% endblock %}
 {% block content %}
-  <a href="{% url 'appointments:mine' %}">&larr; My appointments</a>
-  <h1 class="h3 mt-2">Reschedule with {{ appt.doctor }}</h1>
-  <p class="text-muted">Current time: {{ appt.start_time|date:"D j M Y, g:i A" }}</p>
+<section class="doctor-detail mb-reschedule" aria-labelledby="reschedule-heading">
+  <a class="detail-back" href="{% url 'appointments:mine' %}">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> My appointments
+  </a>
+  <header class="reschedule-header">
+    <h1 id="reschedule-heading" class="page-title">Reschedule with {{ appt.doctor }}</h1>
+    <p class="page-subtitle mb-0">Select a new date and time for your visit.</p>
+  </header>
 
-  {# "days" holds the same doctor's free slots for the next 7 days. #}
-  {% for entry in days %}
-    <div class="card mb-3"><div class="card-body">
-      <h3 class="h6">{{ entry.day|date:"l, j F" }}</h3>
-      {# No "action": the form posts back to this same page, #}
-      {# where the reschedule view handles it. #}
-      <form method="post" class="d-flex flex-wrap gap-2">
-        {% csrf_token %}
-        {% for slot in entry.slots %}
-          {# Same pattern as booking: ISO value sent, friendly time shown. #}
-          <button name="start_time" value="{{ slot.isoformat }}" class="btn btn-outline-primary btn-sm">{{ slot|time:"g:i A" }}</button>
-        {% endfor %}
-      </form>
-    </div></div>
-  {% empty %}
-    <p class="text-muted">No other times available in the next 7 days.</p>
-  {% endfor %}
+  <div class="reschedule-current card">
+    <div class="card-body">
+      <h2 class="h6 reschedule-current-heading">
+        <i class="bi bi-calendar-event" aria-hidden="true"></i> Current appointment
+      </h2>
+      <div class="reschedule-current-details">
+        {% include "doctors/_avatar.html" with doctor=appt.doctor size=56 %}
+        <div class="reschedule-current-copy">
+          <h3 class="appointment-name">{{ appt.doctor }}</h3>
+          <p class="appointment-time">
+            <i class="bi bi-clock" aria-hidden="true"></i>
+            <time datetime="{{ appt.start_time|date:'c' }}">{{ appt.start_time|date:"l, j M Y" }} at {{ appt.start_time|time:"g:i A" }}</time>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="card detail-booking reschedule-booking" aria-labelledby="new-time-heading">
+    <div class="card-body">
+      <div class="detail-booking-heading">
+        <span class="detail-heading-icon" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span>
+        <div>
+          <h2 id="new-time-heading" class="h4 mb-1">Choose a new time</h2>
+          <p class="page-subtitle mb-0">Select a day, then pick an available time.</p>
+        </div>
+      </div>
+      {% url 'appointments:reschedule' appt.pk as reschedule_url %}
+      {% include "appointments/_slot_picker.html" with days=days action=reschedule_url submit_label="Confirm new time" %}
+    </div>
+  </section>
+</section>
 {% endblock %}
